@@ -54,11 +54,12 @@ public class AuthService {
         return AuthResponse.builder()
                 .token(token)
                 .type("Bearer")
-                .userId(user.getId().getMostSignificantBits())
+                .userId(user.getId().toString())
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .profileCompleted(user.isProfileCompleted())
+                .role(user.getRole())
                 .build();
     }
 
@@ -90,11 +91,12 @@ public class AuthService {
         return AuthResponse.builder()
                 .token(token)
                 .type("Bearer")
-                .userId(user.getId().getMostSignificantBits())
+                .userId(user.getId().toString())
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .profileCompleted(user.isProfileCompleted())
+                .role(user.getRole())
                 .build();
     }
 

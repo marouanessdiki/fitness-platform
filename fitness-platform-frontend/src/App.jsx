@@ -4,6 +4,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import CompleteProfile from './pages/CompleteProfile';
+import AdminDashboard from './pages/AdminDashboard';
+import UserDashboard from './pages/UserDashboard';
 import UserList from './components/UserList';
 import UserForm from './components/UserForm';
 import UserDetails from './components/UserDetails';
@@ -11,6 +13,7 @@ import './App.css';
 
 function Navigation() {
   const { isAuthenticated, user, logout } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
 
   return (
     <nav className="bg-white shadow-lg">
@@ -27,6 +30,7 @@ function Navigation() {
               <>
                 <span className="text-gray-600">
                   Welcome, {user?.firstName}!
+                  {isAdmin && <span className="ml-2 px-2 py-1 bg-purple-100 text-purple-800 text-xs font-semibold rounded">ADMIN</span>}
                 </span>
                 <Link
                   to="/"
@@ -34,6 +38,14 @@ function Navigation() {
                 >
                   Dashboard
                 </Link>
+                {isAdmin && (
+                  <Link
+                    to="/admin/users"
+                    className="text-gray-600 hover:text-blue-600 transition"
+                  >
+                    Manage Users
+                  </Link>
+                )}
                 <button
                   onClick={logout}
                   className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition"
@@ -64,6 +76,13 @@ function Navigation() {
   );
 }
 
+function DashboardRedirect() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
+
+  return <Navigate to={isAdmin ? "/admin" : "/dashboard"} replace />;
+}
+
 function AppContent() {
   return (
     <div className="min-h-screen bg-gray-100">
@@ -85,19 +104,45 @@ function AppContent() {
             }
           />
 
-          {/* Protected routes - require auth AND profile completion */}
+          {/* Role-based dashboard routes */}
           <Route
             path="/"
             element={
               <ProtectedRoute requireProfileComplete>
-                <UserList />
+                <DashboardRedirect />
               </ProtectedRoute>
             }
           />
           <Route
-            path="/users/new"
+            path="/dashboard"
             element={
               <ProtectedRoute requireProfileComplete>
+                <UserDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireProfileComplete requireRole="ADMIN">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute requireProfileComplete requireRole="ADMIN">
+                <UserList />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Admin-only routes */}
+          <Route
+            path="/users/new"
+            element={
+              <ProtectedRoute requireProfileComplete requireRole="ADMIN">
                 <UserForm />
               </ProtectedRoute>
             }
@@ -105,7 +150,7 @@ function AppContent() {
           <Route
             path="/users/:id"
             element={
-              <ProtectedRoute requireProfileComplete>
+              <ProtectedRoute requireProfileComplete requireRole="ADMIN">
                 <UserDetails />
               </ProtectedRoute>
             }
@@ -113,7 +158,7 @@ function AppContent() {
           <Route
             path="/users/:id/edit"
             element={
-              <ProtectedRoute requireProfileComplete>
+              <ProtectedRoute requireProfileComplete requireRole="ADMIN">
                 <UserForm />
               </ProtectedRoute>
             }
