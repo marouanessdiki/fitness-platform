@@ -49,4 +49,11 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID> {
     long countActiveExercises();
 
     boolean existsByNameIgnoreCase(String name);
+
+    @Query("SELECT e FROM Exercise e JOIN e.muscleGroups mg WHERE LOWER(mg.name) = LOWER(:muscleGroupName) AND e.isActive = true")
+    Page<Exercise> findByMuscleGroups_Name(@Param("muscleGroupName") String muscleGroupName, Pageable pageable);
+
+    @Query("SELECT e FROM Exercise e WHERE (LOWER(e.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+           "OR LOWER(e.description) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND e.isActive = true")
+    Page<Exercise> searchExercises(@Param("keyword") String keyword, Pageable pageable);
 }

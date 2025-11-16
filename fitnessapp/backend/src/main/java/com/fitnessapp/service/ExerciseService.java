@@ -89,4 +89,13 @@ public class ExerciseService {
     public long getActiveExerciseCount() {
         return exerciseRepository.countActiveExercises();
     }
+
+    public List<Exercise> findByDifficultyLevel(String difficultyLevel) {
+        try {
+            Exercise.DifficultyLevel level = Exercise.DifficultyLevel.valueOf(difficultyLevel.toUpperCase());
+            return exerciseRepository.findByDifficultyLevel(level, Pageable.unpaged()).getContent();
+        } catch (IllegalArgumentException e) {
+            return List.of();
+        }
+    }
 }
