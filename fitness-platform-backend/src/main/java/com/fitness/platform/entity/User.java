@@ -13,6 +13,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -91,13 +93,11 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    // TODO: Uncomment when WorkoutProgram entity is created
-    // @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    // private List<WorkoutProgram> workoutPrograms = new ArrayList<>();
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WorkoutProgram> workoutPrograms = new ArrayList<>();
 
-    // TODO: Uncomment when UserProgress entity is created
-    // @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    // private List<UserProgress> userProgress = new ArrayList<>();
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<UserProgress> userProgress = new ArrayList<>();
 
     // Custom getters for boolean fields (Lombok generates isActive() and isEmailVerified())
     // Custom setter for isActive to match the field name
@@ -105,45 +105,42 @@ public class User {
         this.isActive = active;
     }
 
-    // TODO: Uncomment when WorkoutProgram entity is created
-    // public List<WorkoutProgram> getWorkoutPrograms() {
-    //     return workoutPrograms;
-    // }
+    public List<WorkoutProgram> getWorkoutPrograms() {
+        return workoutPrograms;
+    }
 
-    // public void setWorkoutPrograms(List<WorkoutProgram> workoutPrograms) {
-    //     this.workoutPrograms = workoutPrograms;
-    // }
+    public void setWorkoutPrograms(List<WorkoutProgram> workoutPrograms) {
+        this.workoutPrograms = workoutPrograms;
+    }
 
-    // TODO: Uncomment when UserProgress entity is created
-    // public List<UserProgress> getUserProgress() {
-    //     return userProgress;
-    // }
+    public List<UserProgress> getUserProgress() {
+        return userProgress;
+    }
 
-    // public void setUserProgress(List<UserProgress> userProgress) {
-    //     this.userProgress = userProgress;
-    // }
+    public void setUserProgress(List<UserProgress> userProgress) {
+        this.userProgress = userProgress;
+    }
 
-    // TODO: Uncomment when WorkoutProgram and UserProgress entities are created
     // Helper methods
-    // public void addWorkoutProgram(WorkoutProgram workoutProgram) {
-    //     workoutPrograms.add(workoutProgram);
-    //     workoutProgram.setUser(this);
-    // }
+    public void addWorkoutProgram(WorkoutProgram workoutProgram) {
+        workoutPrograms.add(workoutProgram);
+        workoutProgram.setUser(this);
+    }
 
-    // public void removeWorkoutProgram(WorkoutProgram workoutProgram) {
-    //     workoutPrograms.remove(workoutProgram);
-    //     workoutProgram.setUser(null);
-    // }
+    public void removeWorkoutProgram(WorkoutProgram workoutProgram) {
+        workoutPrograms.remove(workoutProgram);
+        workoutProgram.setUser(null);
+    }
 
-    // public void addUserProgress(UserProgress progress) {
-    //     userProgress.add(progress);
-    //     progress.setUser(this);
-    // }
+    public void addUserProgress(UserProgress progress) {
+        userProgress.add(progress);
+        progress.setUser(this);
+    }
 
-    // public void removeUserProgress(UserProgress progress) {
-    //     userProgress.remove(progress);
-    //     progress.setUser(null);
-    // }
+    public void removeUserProgress(UserProgress progress) {
+        userProgress.remove(progress);
+        progress.setUser(null);
+    }
 
     public boolean isOAuthUser() {
         return oauthProvider != null && oauthId != null;
