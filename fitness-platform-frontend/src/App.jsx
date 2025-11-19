@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ProgramProvider } from './context/ProgramContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -11,6 +12,8 @@ import UserForm from './components/UserForm';
 import UserDetails from './components/UserDetails';
 import ExerciseList from './pages/ExerciseList';
 import ExerciseDetail from './pages/ExerciseDetail';
+import ProgramGenerator from './pages/ProgramGenerator';
+import ProgramView from './pages/ProgramView';
 import './App.css';
 
 function Navigation() {
@@ -45,6 +48,12 @@ function Navigation() {
                   className="text-gray-600 hover:text-blue-600 transition"
                 >
                   Exercises
+                </Link>
+                <Link
+                  to="/programs/generate"
+                  className="text-gray-600 hover:text-blue-600 transition"
+                >
+                  Generate Program
                 </Link>
                 {isAdmin && (
                   <Link
@@ -164,6 +173,24 @@ function AppContent() {
             }
           />
 
+          {/* Program Generator routes - accessible to all authenticated users */}
+          <Route
+            path="/programs/generate"
+            element={
+              <ProtectedRoute requireProfileComplete>
+                <ProgramGenerator />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/programs/:id"
+            element={
+              <ProtectedRoute requireProfileComplete>
+                <ProgramView />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Admin-only routes */}
           <Route
             path="/users/new"
@@ -211,7 +238,9 @@ function App() {
   return (
     <Router>
       <AuthProvider>
-        <AppContent />
+        <ProgramProvider>
+          <AppContent />
+        </ProgramProvider>
       </AuthProvider>
     </Router>
   );
