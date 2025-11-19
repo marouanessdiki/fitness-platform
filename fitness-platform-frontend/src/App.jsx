@@ -9,6 +9,8 @@ import UserDashboard from './pages/UserDashboard';
 import UserList from './components/UserList';
 import UserForm from './components/UserForm';
 import UserDetails from './components/UserDetails';
+import ExerciseList from './pages/ExerciseList';
+import ExerciseDetail from './pages/ExerciseDetail';
 import './App.css';
 
 function Navigation() {
@@ -37,6 +39,12 @@ function Navigation() {
                   className="text-gray-600 hover:text-blue-600 transition"
                 >
                   Dashboard
+                </Link>
+                <Link
+                  to="/exercises"
+                  className="text-gray-600 hover:text-blue-600 transition"
+                >
+                  Exercises
                 </Link>
                 {isAdmin && (
                   <Link
@@ -134,6 +142,24 @@ function AppContent() {
             element={
               <ProtectedRoute requireProfileComplete requireRole="ADMIN">
                 <UserList />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Exercise routes - accessible to all authenticated users */}
+          <Route
+            path="/exercises"
+            element={
+              <ProtectedRoute requireProfileComplete>
+                <ExerciseList />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/exercises/:id"
+            element={
+              <ProtectedRoute requireProfileComplete>
+                <ExerciseDetail />
               </ProtectedRoute>
             }
           />
