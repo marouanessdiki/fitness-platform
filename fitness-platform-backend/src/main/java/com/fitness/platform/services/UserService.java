@@ -24,10 +24,12 @@ public class UserService {
 
     private final UserRepository repo;
     private final PasswordEncoder passwordEncoder;
+    private final com.fitness.platform.mapper.UserMapper userDTOMapper;
 
-    public UserService(UserRepository repo, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository repo, PasswordEncoder passwordEncoder, com.fitness.platform.mapper.UserMapper userDTOMapper) {
         this.repo = repo;
         this.passwordEncoder = passwordEncoder;
+        this.userDTOMapper = userDTOMapper;
         logger.info("UserService initialized");
     }
 
@@ -63,6 +65,13 @@ public class UserService {
         User u = repo.findById(id).orElseThrow(() -> notFound(id));
         logger.debug("User found: {}", id);
         return UserMapper.toResponse(u);
+    }
+
+    public UserDTO getUserProfile(UUID id) {
+        logger.debug("Fetching user profile with ID: {}", id);
+        User u = repo.findById(id).orElseThrow(() -> notFound(id));
+        logger.debug("User profile found: {}", id);
+        return userDTOMapper.toDTO(u);
     }
 
     public Page<UserResponse> list(Pageable pageable) {

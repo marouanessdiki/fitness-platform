@@ -1,13 +1,71 @@
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import userService from '../services/userService';
 
 const UserDashboard = () => {
   const { user } = useAuth();
+  const [userProfile, setUserProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadUserProfile = async () => {
+      try {
+        const profile = await userService.getCurrentUserProfile();
+        setUserProfile(profile);
+      } catch (error) {
+        console.error('Failed to load user profile:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadUserProfile();
+  }, []);
+
+  // Calculate days active
+  const getDaysActive = () => {
+    if (!userProfile?.createdAt) return 0;
+    const created = new Date(userProfile.createdAt);
+    const now = new Date();
+    const diffTime = Math.abs(now - created);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  };
+
+  // Format enum values to readable text
+  const formatEnumValue = (value) => {
+    if (!value) return 'Not set';
+    return value.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  // Format date to readable format
+  const formatMemberSince = () => {
+    if (!userProfile?.createdAt) return 'Today';
+    const created = new Date(userProfile.createdAt);
+    return created.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  };
 
   const quickStats = [
-    { label: 'Current Weight', value: '-- kg', icon: '⚖️' },
-    { label: 'Goal', value: user?.primaryGoal || 'Not set', icon: '🎯' },
-    { label: 'Experience', value: user?.experienceLevel || 'Not set', icon: '💪' },
-    { label: 'Days Active', value: '0', icon: '📅' }
+    {
+      label: 'Current Weight',
+      value: userProfile?.weight ? `${userProfile.weight} kg` : '-- kg',
+      icon: '⚖️'
+    },
+    {
+      label: 'Goal',
+      value: formatEnumValue(userProfile?.primaryGoal),
+      icon: '🎯'
+    },
+    {
+      label: 'Experience',
+      value: formatEnumValue(userProfile?.experienceLevel),
+      icon: '💪'
+    },
+    {
+      label: 'Days Active',
+      value: getDaysActive(),
+      icon: '📅'
+    }
   ];
 
   const upcomingWorkouts = [
@@ -20,6 +78,17 @@ const UserDashboard = () => {
     { date: 'Today', activity: 'Completed profile setup', type: 'milestone' },
     { date: 'Today', activity: 'Account created', type: 'account' }
   ];
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading your dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -132,7 +201,13 @@ const UserDashboard = () => {
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Member since</span>
-                    <span className="font-medium text-gray-900">Today</span>
+                    <span className="font-medium text-gray-900">{formatMemberSince()}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Height</span>
+                    <span className="font-medium text-gray-900">
+                      {userProfile?.height ? `${userProfile.height} cm` : 'Not set'}
+                    </span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Profile</span>

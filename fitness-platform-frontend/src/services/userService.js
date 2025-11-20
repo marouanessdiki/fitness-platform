@@ -1,6 +1,12 @@
 import api from './api';
 
 const userService = {
+  // Get current authenticated user's full profile
+  getCurrentUserProfile: async () => {
+    const response = await api.get('/users/me');
+    return response.data;
+  },
+
   // Get all users with pagination
   getAll: async (page = 0, size = 20) => {
     const response = await api.get('/users', {
