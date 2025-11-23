@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import userService from '../services/userService';
 
 const EditProfile = () => {
-  const { user } = useAuth();
+  const { user, refreshUserProfile } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -64,7 +64,9 @@ const EditProfile = () => {
     setSaving(true);
 
     try {
-      await userService.update(user.userId, formData);
+      await userService.update(user.id, formData);
+      // Refresh the user profile in AuthContext
+      await refreshUserProfile();
       setSuccess(true);
       setTimeout(() => {
         navigate('/dashboard');

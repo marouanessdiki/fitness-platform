@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import userService from '../services/userService';
 import programService from '../services/programService';
 
 const UserDashboard = () => {
@@ -14,12 +13,11 @@ const UserDashboard = () => {
   useEffect(() => {
     const loadDashboardData = async () => {
       try {
-        const [profile, programs] = await Promise.all([
-          userService.getCurrentUserProfile(),
-          programService.getUserPrograms()
-        ]);
-        setUserProfile(profile);
+        // User profile comes from AuthContext, just fetch programs
+        const programs = await programService.getUserPrograms();
         setUserPrograms(programs);
+        // Set userProfile from AuthContext user
+        setUserProfile(user);
       } catch (error) {
         console.error('Failed to load dashboard data:', error);
       } finally {
@@ -27,8 +25,12 @@ const UserDashboard = () => {
       }
     };
 
-    loadDashboardData();
-  }, []);
+    if (user) {
+      loadDashboardData();
+    } else {
+      setLoading(false);
+    }
+  }, [user]);
 
   // Calculate days active
   const getDaysActive = () => {
