@@ -14,6 +14,7 @@ import ExerciseList from './pages/ExerciseList';
 import ExerciseDetail from './pages/ExerciseDetail';
 import ProgramGenerator from './pages/ProgramGenerator';
 import ProgramView from './pages/ProgramView';
+import EditProfile from './pages/EditProfile';
 import './App.css';
 
 function Navigation() {
@@ -187,6 +188,16 @@ function AppContent() {
             element={
               <ProtectedRoute requireProfileComplete>
                 <ProgramView />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Profile Edit route - accessible to all authenticated users */}
+          <Route
+            path="/profile/edit"
+            element={
+              <ProtectedRoute requireProfileComplete>
+                <EditProfile />
               </ProtectedRoute>
             }
           />

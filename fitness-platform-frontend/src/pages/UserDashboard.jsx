@@ -1,25 +1,33 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import userService from '../services/userService';
+import programService from '../services/programService';
 
 const UserDashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [userProfile, setUserProfile] = useState(null);
+  const [userPrograms, setUserPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadUserProfile = async () => {
+    const loadDashboardData = async () => {
       try {
-        const profile = await userService.getCurrentUserProfile();
+        const [profile, programs] = await Promise.all([
+          userService.getCurrentUserProfile(),
+          programService.getUserPrograms()
+        ]);
         setUserProfile(profile);
+        setUserPrograms(programs);
       } catch (error) {
-        console.error('Failed to load user profile:', error);
+        console.error('Failed to load dashboard data:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    loadUserProfile();
+    loadDashboardData();
   }, []);
 
   // Calculate days active
@@ -68,11 +76,32 @@ const UserDashboard = () => {
     }
   ];
 
-  const upcomingWorkouts = [
-    { day: 'Today', workout: 'Upper Body Strength', time: '6:00 PM', status: 'scheduled' },
-    { day: 'Tomorrow', workout: 'Cardio & Core', time: '7:00 AM', status: 'scheduled' },
-    { day: 'Wed', workout: 'Lower Body', time: '6:00 PM', status: 'scheduled' }
-  ];
+  // Get day name from session dayOfWeek
+  const getDayName = (dayOfWeek) => {
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    return days[dayOfWeek - 1] || `Day ${dayOfWeek}`;
+  };
+
+  // Get upcoming workouts from user's active program (most recent program)
+  const getUpcomingWorkouts = () => {
+    if (!userPrograms || userPrograms.length === 0) return [];
+
+    // Get the most recent program
+    const latestProgram = userPrograms[0];
+    if (!latestProgram?.sessions || latestProgram.sessions.length === 0) return [];
+
+    // Return up to 3 sessions
+    return latestProgram.sessions.slice(0, 3).map(session => ({
+      id: session.id,
+      programId: latestProgram.id,
+      day: getDayName(session.dayOfWeek),
+      workout: session.name,
+      description: session.focus,
+      duration: session.estimatedDurationMinutes
+    }));
+  };
+
+  const upcomingWorkouts = getUpcomingWorkouts();
 
   const recentActivity = [
     { date: 'Today', activity: 'Completed profile setup', type: 'milestone' },
@@ -124,37 +153,64 @@ const UserDashboard = () => {
             {/* Workout Plan */}
             <div className="bg-white rounded-lg shadow">
               <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                <h2 className="text-xl font-semibold text-gray-900">Upcoming Workouts</h2>
-                <button className="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
-                  View All
-                </button>
+                <h2 className="text-xl font-semibold text-gray-900">Your Workout Programs</h2>
+                {userPrograms.length > 0 && (
+                  <button
+                    onClick={() => navigate(`/programs/${userPrograms[0].id}`)}
+                    className="text-indigo-600 hover:text-indigo-700 text-sm font-medium"
+                  >
+                    View Full Program
+                  </button>
+                )}
               </div>
               <div className="p-6">
-                <div className="space-y-4">
-                  {upcomingWorkouts.map((workout, index) => (
-                    <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                      <div className="flex items-center space-x-4">
-                        <div className="flex-shrink-0">
-                          <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
-                            <span className="text-indigo-600 font-bold text-sm">{workout.day}</span>
+                {upcomingWorkouts.length > 0 ? (
+                  <>
+                    <div className="space-y-4">
+                      {upcomingWorkouts.map((workout) => (
+                        <div key={workout.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                          <div className="flex items-center space-x-4">
+                            <div className="flex-shrink-0">
+                              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                <span className="text-indigo-600 font-bold text-xs">{workout.day.slice(0, 3)}</span>
+                              </div>
+                            </div>
+                            <div>
+                              <h3 className="text-sm font-medium text-gray-900">{workout.workout}</h3>
+                              <p className="text-sm text-gray-500">{workout.description}</p>
+                              <p className="text-xs text-gray-400 mt-1">{workout.duration} minutes</p>
+                            </div>
                           </div>
+                          <button
+                            onClick={() => navigate(`/programs/${workout.programId}`)}
+                            className="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition"
+                          >
+                            View
+                          </button>
                         </div>
-                        <div>
-                          <h3 className="text-sm font-medium text-gray-900">{workout.workout}</h3>
-                          <p className="text-sm text-gray-500">{workout.time}</p>
-                        </div>
-                      </div>
-                      <button className="px-4 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition">
-                        Start
+                      ))}
+                    </div>
+                    <div className="mt-6 pt-6 border-t border-gray-200">
+                      <button
+                        onClick={() => navigate('/programs/generate')}
+                        className="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+                      >
+                        + Generate New Program
                       </button>
                     </div>
-                  ))}
-                </div>
-                <div className="mt-6 pt-6 border-t border-gray-200">
-                  <button className="w-full px-4 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium">
-                    + Create Custom Workout
-                  </button>
-                </div>
+                  </>
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="text-6xl mb-4">🏋️</div>
+                    <p className="text-gray-500 mb-4">You don't have any workout programs yet</p>
+                    <button
+                      onClick={() => navigate('/programs/generate')}
+                      className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
+                    >
+                      Generate Your First Program
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -214,7 +270,10 @@ const UserDashboard = () => {
                     <span className="font-medium text-green-600">Complete</span>
                   </div>
                 </div>
-                <button className="mt-6 w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium">
+                <button
+                  onClick={() => navigate('/profile/edit')}
+                  className="mt-6 w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
+                >
                   Edit Profile
                 </button>
               </div>
