@@ -22,51 +22,51 @@ function Navigation() {
   const isAdmin = user?.role === 'ADMIN';
 
   return (
-    <nav className="bg-white shadow-lg">
+    <nav className="bg-[#1e1e1e] shadow-2xl border-b-2 border-[#d32f2f]">
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-4">
-          <Link to="/" className="flex items-center">
-            <span className="text-2xl font-bold text-blue-600">💪</span>
-            <span className="ml-2 text-xl font-bold text-gray-800">
-              Fitness Platform
+          <Link to="/" className="flex items-center group">
+            <span className="text-3xl">💪</span>
+            <span className="ml-3 text-2xl font-black text-white uppercase tracking-tight group-hover:text-[#d32f2f] transition">
+              FitForce
             </span>
           </Link>
-          <div className="flex gap-4 items-center">
+          <div className="flex gap-6 items-center">
             {isAuthenticated ? (
               <>
-                <span className="text-gray-600">
-                  Welcome, {user?.firstName}!
-                  {isAdmin && <span className="ml-2 px-2 py-1 bg-purple-100 text-purple-800 text-xs font-semibold rounded">ADMIN</span>}
+                <span className="text-gray-400 font-medium hidden md:block">
+                  {user?.firstName}
+                  {isAdmin && <span className="ml-2 px-2 py-1 bg-[#d32f2f] text-white text-xs font-bold rounded uppercase">Admin</span>}
                 </span>
                 <Link
                   to="/"
-                  className="text-gray-600 hover:text-blue-600 transition"
+                  className="text-white hover:text-[#d32f2f] transition font-bold uppercase text-sm"
                 >
                   Dashboard
                 </Link>
                 <Link
                   to="/exercises"
-                  className="text-gray-600 hover:text-blue-600 transition"
+                  className="text-white hover:text-[#d32f2f] transition font-bold uppercase text-sm hidden md:block"
                 >
                   Exercises
                 </Link>
                 <Link
                   to="/programs/generate"
-                  className="text-gray-600 hover:text-blue-600 transition"
+                  className="text-white hover:text-[#d32f2f] transition font-bold uppercase text-sm hidden md:block"
                 >
-                  Generate Program
+                  Programs
                 </Link>
                 {isAdmin && (
                   <Link
                     to="/admin/users"
-                    className="text-gray-600 hover:text-blue-600 transition"
+                    className="text-white hover:text-[#d32f2f] transition font-bold uppercase text-sm"
                   >
-                    Manage Users
+                    Users
                   </Link>
                 )}
                 <button
                   onClick={logout}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded transition"
+                  className="bg-[#d32f2f] hover:bg-[#b71c1c] text-white px-5 py-2 rounded font-bold uppercase text-sm transition"
                 >
                   Logout
                 </button>
@@ -75,13 +75,13 @@ function Navigation() {
               <>
                 <Link
                   to="/login"
-                  className="text-gray-600 hover:text-blue-600 transition"
+                  className="text-white hover:text-[#d32f2f] transition font-bold uppercase text-sm"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition"
+                  className="bg-[#d32f2f] hover:bg-[#b71c1c] text-white px-5 py-2 rounded font-bold uppercase text-sm transition"
                 >
                   Sign Up
                 </Link>
@@ -103,7 +103,7 @@ function DashboardRedirect() {
 
 function AppContent() {
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-[#0a0a0a]">
       <Navigation />
 
       <main>
@@ -233,11 +233,11 @@ function AppContent() {
         </Routes>
       </main>
 
-      <footer className="bg-white shadow-lg mt-8">
-        <div className="container mx-auto px-4 py-6 text-center text-gray-600">
-          <p>Fitness Platform - Your Fitness Journey Companion</p>
-          <p className="text-sm mt-2">
-            API: {import.meta.env.VITE_API_BASE_URL || 'http://localhost:9090/api'}
+      <footer className="bg-[#1e1e1e] shadow-2xl mt-8 border-t-2 border-[#d32f2f]">
+        <div className="container mx-auto px-4 py-6 text-center">
+          <p className="text-white font-black uppercase tracking-wide">FitForce Platform</p>
+          <p className="text-gray-400 text-sm mt-2 font-medium">
+            TRANSFORM YOUR BODY, ELEVATE YOUR MIND
           </p>
         </div>
       </footer>
