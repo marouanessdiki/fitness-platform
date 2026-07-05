@@ -21,6 +21,7 @@ public class ExerciseDTO {
     private Exercise.DifficultyLevel difficultyLevel;
     private String instructions;
     private String imageUrl;
+    private String imageUrl2;
     private String videoUrl;
     private Boolean isActive;
     private List<String> muscleGroups;

@@ -68,34 +68,39 @@ const ProgramGenerator = () => {
     }
   };
 
+  const inputClass = "w-full px-4 py-3 bg-[#0f1216] border border-[#2a303c] rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#ff6b35] focus:border-transparent transition appearance-none cursor-pointer";
+  const labelClass = "block text-sm font-medium text-gray-300 mb-2";
+
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0f1216] py-8">
+      <div className="max-w-4xl mx-auto px-6">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Generate Your Workout Program</h1>
-          <p className="mt-2 text-gray-600">
-            Answer a few questions to get a personalized workout program tailored to your goals
+          <h1 className="text-4xl font-bold text-white">
+            Generate Your <span className="text-[#ff6b35]">Program</span>
+          </h1>
+          <p className="mt-2 text-gray-400">
+            Personalized training built for your goals
           </p>
         </div>
 
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+          <div className="mb-6 bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="bg-[#1c222c] rounded-[20px] p-8 space-y-6">
           {/* Goal */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Primary Goal *
+            <label className={labelClass}>
+              Primary Goal <span className="text-[#ff6b35]">*</span>
             </label>
             <select
               name="goal"
               value={formData.goal}
               onChange={handleChange}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={inputClass}
             >
               <option value="MUSCLE_GAIN">Muscle Gain (Hypertrophy)</option>
               <option value="STRENGTH">Strength</option>
@@ -106,15 +111,15 @@ const ProgramGenerator = () => {
 
           {/* Experience Level */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Experience Level *
+            <label className={labelClass}>
+              Experience Level <span className="text-[#ff6b35]">*</span>
             </label>
             <select
               name="experienceLevel"
               value={formData.experienceLevel}
               onChange={handleChange}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={inputClass}
             >
               <option value="BEGINNER">Beginner (0-1 year)</option>
               <option value="INTERMEDIATE">Intermediate (1-3 years)</option>
@@ -124,8 +129,8 @@ const ProgramGenerator = () => {
 
           {/* Days Per Week */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Training Days Per Week * ({formData.daysPerWeek} days)
+            <label className={labelClass}>
+              Training Days Per Week <span className="text-[#ff6b35]">*</span> <span className="text-[#ff6b35] font-bold">({formData.daysPerWeek} days)</span>
             </label>
             <input
               type="range"
@@ -134,9 +139,12 @@ const ProgramGenerator = () => {
               max="6"
               value={formData.daysPerWeek}
               onChange={handleChange}
-              className="w-full"
+              className="w-full h-2 bg-[#2a303c] rounded-lg appearance-none cursor-pointer accent-[#ff6b35]"
+              style={{
+                background: `linear-gradient(to right, #ff6b35 0%, #ff6b35 ${((formData.daysPerWeek - 3) / 3) * 100}%, #2a303c ${((formData.daysPerWeek - 3) / 3) * 100}%, #2a303c 100%)`
+              }}
             />
-            <div className="flex justify-between text-xs text-gray-500 mt-1">
+            <div className="flex justify-between text-xs text-gray-500 mt-2">
               <span>3 days</span>
               <span>4 days</span>
               <span>5 days</span>
@@ -146,8 +154,8 @@ const ProgramGenerator = () => {
 
           {/* Session Duration */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Session Duration (minutes) * ({formData.sessionDuration} min)
+            <label className={labelClass}>
+              Session Duration (minutes) <span className="text-[#ff6b35]">*</span> <span className="text-[#ff6b35] font-bold">({formData.sessionDuration} min)</span>
             </label>
             <input
               type="range"
@@ -157,9 +165,12 @@ const ProgramGenerator = () => {
               step="15"
               value={formData.sessionDuration}
               onChange={handleChange}
-              className="w-full"
+              className="w-full h-2 bg-[#2a303c] rounded-lg appearance-none cursor-pointer accent-[#ff6b35]"
+              style={{
+                background: `linear-gradient(to right, #ff6b35 0%, #ff6b35 ${((formData.sessionDuration - 30) / 90) * 100}%, #2a303c ${((formData.sessionDuration - 30) / 90) * 100}%, #2a303c 100%)`
+              }}
             />
-            <div className="flex justify-between text-xs text-gray-500 mt-1">
+            <div className="flex justify-between text-xs text-gray-500 mt-2">
               <span>30 min</span>
               <span>60 min</span>
               <span>90 min</span>
@@ -169,25 +180,30 @@ const ProgramGenerator = () => {
 
           {/* Available Equipment */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className={labelClass}>
               Available Equipment
             </label>
-            <p className="text-xs text-gray-500 mb-3">
+            <p className="text-xs text-gray-500 mb-4">
               Select all equipment you have access to
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {equipment.map((eq) => (
                 <label
                   key={eq.id}
-                  className="flex items-center space-x-2 cursor-pointer"
+                  className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${formData.availableEquipment.includes(eq.name)
+                      ? 'bg-[#ff6b35]/20 border border-[#ff6b35]/50'
+                      : 'bg-[#0f1216] border border-[#2a303c] hover:border-[#ff6b35]/30'
+                    }`}
                 >
                   <input
                     type="checkbox"
                     checked={formData.availableEquipment.includes(eq.name)}
                     onChange={() => handleEquipmentToggle(eq.name)}
-                    className="rounded text-blue-600 focus:ring-blue-500"
+                    className="w-4 h-4 rounded border-gray-600 text-[#ff6b35] focus:ring-[#ff6b35] focus:ring-offset-0 bg-[#0f1216]"
                   />
-                  <span className="text-sm text-gray-700">{eq.name}</span>
+                  <span className={`text-sm ${formData.availableEquipment.includes(eq.name) ? 'text-[#ff6b35]' : 'text-gray-300'}`}>
+                    {eq.name}
+                  </span>
                 </label>
               ))}
             </div>
@@ -198,9 +214,19 @@ const ProgramGenerator = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium text-lg"
+              className="w-full bg-[#ff6b35] hover:bg-[#e55a2d] text-white py-4 px-6 rounded-xl font-semibold text-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Generating Your Program...' : 'Generate Program'}
+              {loading ? (
+                <span className="flex items-center justify-center gap-3">
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Generating Your Program...
+                </span>
+              ) : (
+                'Generate Program'
+              )}
             </button>
           </div>
 

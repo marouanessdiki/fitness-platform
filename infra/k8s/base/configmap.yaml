@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fitness-platform-config
+  namespace: fitness-platform
+  labels:
+    app.kubernetes.io/name: fitness-platform-config
+    app.kubernetes.io/part-of: fitness-platform
+data:
+  # Database Configuration
+  POSTGRES_DB: "fitness_db"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/fitness_db"
+  
+  # ML Service Configuration
+  ML_SERVICE_URL: "http://ml-service:5000"
+  FLASK_ENV: "production"
+  
+  # Backend Configuration
+  SPRING_PROFILES_ACTIVE: "prod"
+  
+  # Frontend Configuration
+  REACT_APP_API_URL: "http://api.fitness-platform.local"
+  
+  # Logging Configuration
+  LOG_LEVEL: "INFO"

@@ -33,3 +33,26 @@ Thumbs.db
 # Docker
 *.env
 !.env.example
+
+# Kaggle API credentials
+**/kaggle_credentials.json
+**/.kaggle/kaggle.json
+
+# Python
+venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+**/node_modules/
+
+# Exercise images are now included - they are served from static resources

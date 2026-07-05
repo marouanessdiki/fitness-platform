@@ -6,12 +6,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface EquipmentRepository extends JpaRepository<Equipment, UUID> {
 
     boolean existsByNameIgnoreCase(String name);
+
+    Optional<Equipment> findByNameIgnoreCase(String name);
 
     @Query("SELECT eq FROM Equipment eq ORDER BY eq.name")
     List<Equipment> findAllOrderByName();

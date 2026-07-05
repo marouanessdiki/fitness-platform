@@ -49,4 +49,6 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID> {
     long countActiveExercises();
 
     boolean existsByNameIgnoreCase(String name);
+    
+    Optional<Exercise> findByNameIgnoreCase(String name);
 }

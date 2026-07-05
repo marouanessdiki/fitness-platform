@@ -21,37 +21,126 @@ public class ProgramGeneratorService {
     private final SessionExerciseRepository sessionExerciseRepository;
     private final ExerciseRepository exerciseRepository;
     private final UserRepository userRepository;
+    private final MLServiceClient mlServiceClient;
 
     @Transactional
     public WorkoutProgramDTO generateProgram(ProgramGenerationRequest request, UUID userId) {
-        log.info("Generating program for user: {}, goal: {}, days: {}", userId, request.getGoal(), request.getDaysPerWeek());
+        log.info("Generating program for user: {}, goal: {}, days: {}", userId, request.getGoal(),
+                request.getDaysPerWeek());
 
-        // 1. Determine split type
-        String splitType = determineSplit(request.getDaysPerWeek());
+        // Get user details
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // 1. Determine split type (with ML recommendation if available)
+        String splitType = determineSplit(request.getDaysPerWeek(), user, request.getGoal());
         log.info("Selected split type: {}", splitType);
 
         // 2. Create program entity
         WorkoutProgram program = createProgramEntity(request, userId, splitType);
-        program = programRepository.save(program);
 
-        // 3. Generate sessions based on split type
+        // 3. Generate sessions based on split type (don't save yet)
         List<WorkoutSession> sessions = generateSessions(program, request, splitType);
-        sessions = (List<WorkoutSession>) sessionRepository.saveAll(sessions);
 
-        // 4. Generate exercises for each session
+        // 4. Generate exercises for each session (before saving anything)
         for (WorkoutSession session : sessions) {
             List<SessionExercise> sessionExercises = generateExercisesForSession(session, request);
-            sessionExerciseRepository.saveAll(sessionExercises);
-            session.setSessionExercises(sessionExercises);
+            // Add exercises to session (not saving individually)
+            for (SessionExercise se : sessionExercises) {
+                session.addSessionExercise(se);
+            }
         }
 
+        // 5. Set sessions on program and save everything via cascade
         program.setWorkoutSessions(sessions);
+        for (WorkoutSession session : sessions) {
+            session.setProgram(program);
+        }
 
-        // 5. Convert to DTO
+        // Save program - cascades to sessions and exercises
+        program = programRepository.save(program);
+
+        // 6. Convert to DTO
         return convertProgramToDTO(program, splitType);
     }
 
-    private String determineSplit(int daysPerWeek) {
+    /**
+     * Get all active workout programs for a user
+     */
+    @Transactional(readOnly = true)
+    public List<WorkoutProgramDTO> getUserPrograms(UUID userId) {
+        log.info("Fetching programs for user: {}", userId);
+
+        List<WorkoutProgram> programs = programRepository.findActiveProgramsByUserId(userId);
+
+        return programs.stream()
+                .map(program -> convertProgramToDTO(program, determineSplitFromProgram(program)))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get a specific workout program by ID
+     */
+    @Transactional(readOnly = true)
+    public WorkoutProgramDTO getProgramById(UUID programId, UUID userId) {
+        log.info("Fetching program {} for user: {}", programId, userId);
+
+        return programRepository.findById(programId)
+                .filter(program -> program.getUser().getId().equals(userId))
+                .map(program -> convertProgramToDTO(program, determineSplitFromProgram(program)))
+                .orElse(null);
+    }
+
+    private String determineSplitFromProgram(WorkoutProgram program) {
+        // Determine split type based on program sessions
+        if (program.getWorkoutSessions() == null || program.getWorkoutSessions().isEmpty()) {
+            return "UNKNOWN";
+        }
+
+        String firstSessionType = program.getWorkoutSessions().get(0).getSessionType();
+        if (firstSessionType != null) {
+            if (firstSessionType.contains("FULL_BODY"))
+                return "FULL_BODY";
+            if (firstSessionType.contains("UPPER") || firstSessionType.contains("LOWER"))
+                return "UPPER_LOWER";
+            if (firstSessionType.contains("PUSH") || firstSessionType.contains("PULL")
+                    || firstSessionType.contains("LEGS"))
+                return "PUSH_PULL_LEGS";
+        }
+
+        return "CUSTOM";
+    }
+
+    /**
+     * Determine workout split using ML recommendation if available,
+     * otherwise fall back to rule-based logic
+     */
+    private String determineSplit(int daysPerWeek, User user, String goal) {
+        // Try ML-based recommendation first
+        try {
+            if (mlServiceClient.isMLServiceAvailable() && user.isProfileCompleted()) {
+                int age = java.time.Period.between(user.getBirthDate(), java.time.LocalDate.now()).getYears();
+
+                MLServiceClient.WorkoutSplitResponse mlResponse = mlServiceClient.recommendWorkoutSplit(
+                        age,
+                        user.getGender().toString(),
+                        user.getWeight().doubleValue(),
+                        user.getHeight().doubleValue(),
+                        user.getExperienceLevel().toString(),
+                        goal);
+
+                if (mlResponse != null && mlResponse.getConfidence() > 70.0) {
+                    log.info("Using ML-recommended split: {} (confidence: {}%)",
+                            mlResponse.getRecommendedSplit(), mlResponse.getConfidence());
+                    return mlResponse.getRecommendedSplit();
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Failed to get ML recommendation, falling back to rule-based: {}", e.getMessage());
+        }
+
+        // Fall back to rule-based determination
+        log.info("Using rule-based split determination for {} days/week", daysPerWeek);
         return switch (daysPerWeek) {
             case 3 -> "FULL_BODY";
             case 4 -> "UPPER_LOWER";
@@ -111,14 +200,15 @@ public class ProgramGeneratorService {
 
     private String generateProgramDescription(ProgramGenerationRequest request, String splitType) {
         return String.format("Personalized %s program designed for %s level athletes. " +
-                        "Training %d days per week with focus on %s.",
+                "Training %d days per week with focus on %s.",
                 splitType.replace("_", " ").toLowerCase(),
                 request.getExperienceLevel().toLowerCase(),
                 request.getDaysPerWeek(),
                 request.getGoal().replace("_", " ").toLowerCase());
     }
 
-    private List<WorkoutSession> generateSessions(WorkoutProgram program, ProgramGenerationRequest request, String splitType) {
+    private List<WorkoutSession> generateSessions(WorkoutProgram program, ProgramGenerationRequest request,
+            String splitType) {
         return switch (splitType) {
             case "FULL_BODY" -> generateFullBodySessions(program, request);
             case "UPPER_LOWER" -> generateUpperLowerSessions(program, request);
@@ -129,7 +219,7 @@ public class ProgramGeneratorService {
 
     private List<WorkoutSession> generateFullBodySessions(WorkoutProgram program, ProgramGenerationRequest request) {
         List<WorkoutSession> sessions = new ArrayList<>();
-        String[] sessionNames = {"Full Body A", "Full Body B", "Full Body C"};
+        String[] sessionNames = { "Full Body A", "Full Body B", "Full Body C" };
         String[] focuses = {
                 "Compound Movements",
                 "Isolation & Accessories",
@@ -152,8 +242,8 @@ public class ProgramGeneratorService {
 
     private List<WorkoutSession> generateUpperLowerSessions(WorkoutProgram program, ProgramGenerationRequest request) {
         List<WorkoutSession> sessions = new ArrayList<>();
-        String[] sessionTypes = {"UPPER", "LOWER", "UPPER", "LOWER"};
-        String[] sessionNames = {"Upper Body A", "Lower Body A", "Upper Body B", "Lower Body B"};
+        String[] sessionTypes = { "UPPER", "LOWER", "UPPER", "LOWER" };
+        String[] sessionNames = { "Upper Body A", "Lower Body A", "Upper Body B", "Lower Body B" };
         String[] focuses = {
                 "Chest, Back, Shoulders",
                 "Quads, Hamstrings, Glutes",
@@ -175,10 +265,11 @@ public class ProgramGeneratorService {
         return sessions;
     }
 
-    private List<WorkoutSession> generatePushPullLegsSessions(WorkoutProgram program, ProgramGenerationRequest request) {
+    private List<WorkoutSession> generatePushPullLegsSessions(WorkoutProgram program,
+            ProgramGenerationRequest request) {
         List<WorkoutSession> sessions = new ArrayList<>();
-        String[] sessionTypes = {"PUSH", "PULL", "LEGS", "PUSH", "PULL", "LEGS"};
-        String[] sessionNames = {"Push Day", "Pull Day", "Leg Day", "Push Day", "Pull Day", "Leg Day"};
+        String[] sessionTypes = { "PUSH", "PULL", "LEGS", "PUSH", "PULL", "LEGS" };
+        String[] sessionNames = { "Push Day", "Pull Day", "Leg Day", "Push Day", "Pull Day", "Leg Day" };
         String[] focuses = {
                 "Chest, Shoulders, Triceps",
                 "Back, Biceps",
@@ -202,7 +293,8 @@ public class ProgramGeneratorService {
         return sessions;
     }
 
-    private List<SessionExercise> generateExercisesForSession(WorkoutSession session, ProgramGenerationRequest request) {
+    private List<SessionExercise> generateExercisesForSession(WorkoutSession session,
+            ProgramGenerationRequest request) {
         List<SessionExercise> sessionExercises = new ArrayList<>();
 
         List<String> targetMuscles = extractMuscleGroups(session.getDescription());
@@ -210,8 +302,7 @@ public class ProgramGeneratorService {
         List<Exercise> availableExercises = getFilteredExercises(
                 targetMuscles,
                 request.getAvailableEquipment(),
-                request.getExperienceLevel()
-        );
+                request.getExperienceLevel());
 
         if (availableExercises.isEmpty()) {
             log.warn("No exercises found for session: {}. Using fallback exercises.", session.getName());
@@ -240,13 +331,15 @@ public class ProgramGeneratorService {
     }
 
     private List<String> extractMuscleGroups(String description) {
-        if (description == null) return new ArrayList<>();
+        if (description == null)
+            return new ArrayList<>();
         return Arrays.stream(description.split(","))
                 .map(String::trim)
                 .collect(Collectors.toList());
     }
 
-    private List<Exercise> getFilteredExercises(List<String> targetMuscles, List<String> availableEquipment, String experienceLevel) {
+    private List<Exercise> getFilteredExercises(List<String> targetMuscles, List<String> availableEquipment,
+            String experienceLevel) {
         List<Exercise> exercises = exerciseRepository.findAllActiveExercises();
 
         Exercise.DifficultyLevel targetDifficulty = mapExperienceToDifficulty(experienceLevel);
@@ -254,7 +347,8 @@ public class ProgramGeneratorService {
                 .filter(ex -> ex.getDifficultyLevel() == targetDifficulty ||
                         (targetDifficulty == Exercise.DifficultyLevel.INTERMEDIATE &&
                                 (ex.getDifficultyLevel() == Exercise.DifficultyLevel.BEGINNER ||
-                                        ex.getDifficultyLevel() == Exercise.DifficultyLevel.INTERMEDIATE)) ||
+                                        ex.getDifficultyLevel() == Exercise.DifficultyLevel.INTERMEDIATE))
+                        ||
                         (targetDifficulty == Exercise.DifficultyLevel.ADVANCED &&
                                 ex.getDifficultyLevel() != Exercise.DifficultyLevel.BEGINNER))
                 .collect(Collectors.toList());
@@ -289,9 +383,12 @@ public class ProgramGeneratorService {
     }
 
     private int determineExerciseCount(Integer sessionDuration) {
-        if (sessionDuration == null) return 5;
-        if (sessionDuration <= 45) return 4;
-        if (sessionDuration <= 60) return 5;
+        if (sessionDuration == null)
+            return 5;
+        if (sessionDuration <= 45)
+            return 4;
+        if (sessionDuration <= 60)
+            return 5;
         return 6;
     }
 
@@ -431,6 +528,7 @@ public class ProgramGeneratorService {
                 .difficultyLevel(exercise.getDifficultyLevel())
                 .instructions(exercise.getInstructions())
                 .imageUrl(exercise.getImageUrl())
+                .imageUrl2(exercise.getImageUrl2())
                 .videoUrl(exercise.getVideoUrl())
                 .muscleGroups(exercise.getMuscleGroupNames())
                 .equipment(exercise.getEquipmentNames())
@@ -442,5 +540,142 @@ public class ProgramGeneratorService {
         int repsMin;
         int repsMax;
         int restSeconds;
+    }
+
+    // Manual Program Creation
+    @Transactional
+    public WorkoutProgramDTO createManualProgram(ManualProgramRequest request, UUID userId) {
+        log.info("Creating manual program for user: {}, name: {}", userId, request.getName());
+
+        // Create program entity
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+
+        WorkoutProgram program = new WorkoutProgram();
+        program.setUser(user);
+        program.setName(request.getName());
+        program.setDescription(request.getDescription());
+        program.setObjective(mapGoalToObjective(request.getGoal()));
+        program.setWeeksDuration(request.getDurationWeeks());
+        program.setDaysPerWeek(request.getSessions().size());
+        program.setExperienceLevel(mapExperienceToEnum(request.getDifficultyLevel()));
+        program.setIsTemplate(false);
+
+        program = programRepository.save(program);
+
+        // Create sessions
+        List<WorkoutSession> sessions = new ArrayList<>();
+        for (ManualProgramRequest.ManualSessionRequest sessionRequest : request.getSessions()) {
+            WorkoutSession session = new WorkoutSession();
+            session.setProgram(program);
+            session.setDayOfWeek(sessionRequest.getDayOfWeek());
+            session.setName(sessionRequest.getName());
+            session.setSessionType(sessionRequest.getSessionType());
+            session.setDescription(sessionRequest.getDescription());
+            session.setEstimatedDurationMinutes(sessionRequest.getEstimatedDurationMinutes());
+
+            session = sessionRepository.save(session);
+
+            // Create session exercises
+            List<SessionExercise> sessionExercises = new ArrayList<>();
+            for (ManualProgramRequest.ManualExerciseRequest exerciseRequest : sessionRequest.getExercises()) {
+                Exercise exercise = exerciseRepository.findById(UUID.fromString(exerciseRequest.getExerciseId()))
+                        .orElseThrow(
+                                () -> new RuntimeException("Exercise not found: " + exerciseRequest.getExerciseId()));
+
+                SessionExercise sessionExercise = new SessionExercise();
+                sessionExercise.setSession(session);
+                sessionExercise.setExercise(exercise);
+                sessionExercise.setOrderIndex(exerciseRequest.getOrderIndex());
+                sessionExercise.setSets(exerciseRequest.getSets());
+                sessionExercise.setRepsMin(exerciseRequest.getRepsMin());
+                sessionExercise.setRepsMax(exerciseRequest.getRepsMax());
+                sessionExercise.setRestSeconds(exerciseRequest.getRestSeconds());
+                sessionExercise.setNotes(exerciseRequest.getNotes());
+
+                sessionExercises.add(sessionExercise);
+            }
+
+            sessionExercises = (List<SessionExercise>) sessionExerciseRepository.saveAll(sessionExercises);
+            session.setSessionExercises(sessionExercises);
+            sessions.add(session);
+        }
+
+        program.setWorkoutSessions(sessions);
+
+        log.info("Manual program created successfully with ID: {}", program.getId());
+        return convertProgramToDTO(program, "MANUAL");
+    }
+
+    // Update Program
+    @Transactional
+    public WorkoutProgramDTO updateProgram(UUID programId, ManualProgramRequest request, UUID userId) {
+        log.info("Updating program: {} for user: {}", programId, userId);
+
+        WorkoutProgram program = programRepository.findById(programId)
+                .orElseThrow(() -> new RuntimeException("Program not found: " + programId));
+
+        // Verify ownership
+        if (!program.getUser().getId().equals(userId)) {
+            throw new RuntimeException("Unauthorized: User does not own this program");
+        }
+
+        // Update program details
+        program.setName(request.getName());
+        program.setDescription(request.getDescription());
+        program.setObjective(mapGoalToObjective(request.getGoal()));
+        program.setWeeksDuration(request.getDurationWeeks());
+        program.setDaysPerWeek(request.getSessions().size());
+        program.setExperienceLevel(mapExperienceToEnum(request.getDifficultyLevel()));
+
+        // Delete existing sessions and exercises
+        for (WorkoutSession session : program.getWorkoutSessions()) {
+            sessionExerciseRepository.deleteAll(session.getSessionExercises());
+        }
+        sessionRepository.deleteAll(program.getWorkoutSessions());
+
+        // Create new sessions
+        List<WorkoutSession> sessions = new ArrayList<>();
+        for (ManualProgramRequest.ManualSessionRequest sessionRequest : request.getSessions()) {
+            WorkoutSession session = new WorkoutSession();
+            session.setProgram(program);
+            session.setDayOfWeek(sessionRequest.getDayOfWeek());
+            session.setName(sessionRequest.getName());
+            session.setSessionType(sessionRequest.getSessionType());
+            session.setDescription(sessionRequest.getDescription());
+            session.setEstimatedDurationMinutes(sessionRequest.getEstimatedDurationMinutes());
+
+            session = sessionRepository.save(session);
+
+            // Create session exercises
+            List<SessionExercise> sessionExercises = new ArrayList<>();
+            for (ManualProgramRequest.ManualExerciseRequest exerciseRequest : sessionRequest.getExercises()) {
+                Exercise exercise = exerciseRepository.findById(UUID.fromString(exerciseRequest.getExerciseId()))
+                        .orElseThrow(
+                                () -> new RuntimeException("Exercise not found: " + exerciseRequest.getExerciseId()));
+
+                SessionExercise sessionExercise = new SessionExercise();
+                sessionExercise.setSession(session);
+                sessionExercise.setExercise(exercise);
+                sessionExercise.setOrderIndex(exerciseRequest.getOrderIndex());
+                sessionExercise.setSets(exerciseRequest.getSets());
+                sessionExercise.setRepsMin(exerciseRequest.getRepsMin());
+                sessionExercise.setRepsMax(exerciseRequest.getRepsMax());
+                sessionExercise.setRestSeconds(exerciseRequest.getRestSeconds());
+                sessionExercise.setNotes(exerciseRequest.getNotes());
+
+                sessionExercises.add(sessionExercise);
+            }
+
+            sessionExercises = (List<SessionExercise>) sessionExerciseRepository.saveAll(sessionExercises);
+            session.setSessionExercises(sessionExercises);
+            sessions.add(session);
+        }
+
+        program.setWorkoutSessions(sessions);
+        program = programRepository.save(program);
+
+        log.info("Program updated successfully: {}", programId);
+        return convertProgramToDTO(program, "MANUAL");
     }
 }

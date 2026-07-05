@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const ProtectedRoute = ({ children, requireProfileComplete = false, requireRole = null }) => {
+const ProtectedRoute = ({ children, requireProfileComplete = false, requireRole = null, blockRole = null }) => {
   const { isAuthenticated, isProfileCompleted, user, loading } = useAuth();
 
   if (loading) {
@@ -18,6 +18,11 @@ const ProtectedRoute = ({ children, requireProfileComplete = false, requireRole 
 
   if (requireProfileComplete && !isProfileCompleted) {
     return <Navigate to="/complete-profile" replace />;
+  }
+
+  // Check if user role is blocked from this route
+  if (blockRole && user?.role === blockRole) {
+    return <Navigate to={user.role === 'ADMIN' ? '/admin' : '/dashboard'} replace />;
   }
 
   // Check role-based access

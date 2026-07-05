@@ -1,11 +1,32 @@
 package com.fitness.platform.mapper;
 
 import com.fitness.platform.dto.UserDTO;
+import com.fitness.platform.dto.UserResponse;
 import com.fitness.platform.entity.User;
 import org.springframework.stereotype.Component;
 
 @Component
 public class UserMapper {
+
+    public static UserResponse toResponse(User user) {
+        if (user == null) {
+            return null;
+        }
+        return new UserResponse(
+                user.getId().toString(),
+                user.getEmail(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getBirthDate(),
+                user.getGender(),
+                user.getWeight(),
+                user.getHeight(),
+                user.getExperienceLevel(),
+                user.getPrimaryGoal(),
+                user.getRole(),
+                user.isActive(),
+                user.isEmailVerified());
+    }
 
     public UserDTO toDTO(User user) {
         if (user == null) {

@@ -6,12 +6,15 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface MuscleGroupRepository extends JpaRepository<MuscleGroup, UUID> {
 
     boolean existsByNameIgnoreCase(String name);
+
+    Optional<MuscleGroup> findByNameIgnoreCase(String name);
 
     @Query("SELECT mg FROM MuscleGroup mg ORDER BY mg.name")
     List<MuscleGroup> findAllOrderByName();

@@ -43,43 +43,53 @@ const CompleteProfile = () => {
       navigate('/');
     } catch (err) {
       const errorMessage = err.response?.data?.message ||
-                          err.response?.data?.errors ||
-                          'Failed to complete profile. Please try again.';
+        err.response?.data?.errors ||
+        'Failed to complete profile. Please try again.';
       setError(typeof errorMessage === 'object' ? JSON.stringify(errorMessage) : errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl mx-auto">
-        <div className="bg-white shadow rounded-lg p-6">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">Complete Your Profile</h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Let's get some information about you to personalize your fitness journey.
-            </p>
-          </div>
+  const inputClass = "w-full px-4 py-3 bg-[#0f1216] border border-[#2a303c] rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#ff6b35] focus:border-transparent transition";
+  const labelClass = "block text-sm font-medium text-gray-300 mb-2";
 
+  return (
+    <div className="min-h-screen bg-[#0f1216] py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <div className="w-12 h-12 bg-[#ff6b35] rounded-xl flex items-center justify-center">
+              <span className="text-white font-black text-2xl">H</span>
+            </div>
+          </div>
+          <h2 className="text-3xl font-bold text-white">Complete Your Profile</h2>
+          <p className="mt-3 text-gray-400">
+            Let's personalize your fitness journey
+          </p>
+        </div>
+
+        {/* Form Card */}
+        <div className="bg-[#1c222c] rounded-[20px] p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
-              <div className="rounded-md bg-red-50 p-4">
-                <div className="text-sm text-red-700">{error}</div>
+              <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+                <p className="text-red-400 text-sm">{error}</p>
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="birthDate" className="block text-sm font-medium text-gray-700">
-                  Birth Date <span className="text-red-500">*</span>
+                <label htmlFor="birthDate" className={labelClass}>
+                  Birth Date <span className="text-[#ff6b35]">*</span>
                 </label>
                 <input
                   type="date"
                   id="birthDate"
                   name="birthDate"
                   required
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={inputClass}
                   value={formData.birthDate}
                   onChange={handleChange}
                   max={new Date().toISOString().split('T')[0]}
@@ -87,28 +97,26 @@ const CompleteProfile = () => {
               </div>
 
               <div>
-                <label htmlFor="gender" className="block text-sm font-medium text-gray-700">
-                  Gender <span className="text-red-500">*</span>
+                <label htmlFor="gender" className={labelClass}>
+                  Gender <span className="text-[#ff6b35]">*</span>
                 </label>
                 <select
                   id="gender"
                   name="gender"
                   required
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={`${inputClass} appearance-none cursor-pointer`}
                   value={formData.gender}
                   onChange={handleChange}
                 >
                   <option value="">Select gender</option>
                   <option value="MALE">Male</option>
                   <option value="FEMALE">Female</option>
-                  <option value="OTHER">Other</option>
-                  <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
                 </select>
               </div>
 
               <div>
-                <label htmlFor="weight" className="block text-sm font-medium text-gray-700">
-                  Weight (kg) <span className="text-red-500">*</span>
+                <label htmlFor="weight" className={labelClass}>
+                  Weight (kg) <span className="text-[#ff6b35]">*</span>
                 </label>
                 <input
                   type="number"
@@ -117,7 +125,7 @@ const CompleteProfile = () => {
                   required
                   min="20"
                   step="0.1"
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={inputClass}
                   placeholder="70.5"
                   value={formData.weight}
                   onChange={handleChange}
@@ -125,8 +133,8 @@ const CompleteProfile = () => {
               </div>
 
               <div>
-                <label htmlFor="height" className="block text-sm font-medium text-gray-700">
-                  Height (cm) <span className="text-red-500">*</span>
+                <label htmlFor="height" className={labelClass}>
+                  Height (cm) <span className="text-[#ff6b35]">*</span>
                 </label>
                 <input
                   type="number"
@@ -135,7 +143,7 @@ const CompleteProfile = () => {
                   required
                   min="50"
                   step="0.1"
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={inputClass}
                   placeholder="175"
                   value={formData.height}
                   onChange={handleChange}
@@ -143,14 +151,14 @@ const CompleteProfile = () => {
               </div>
 
               <div>
-                <label htmlFor="experienceLevel" className="block text-sm font-medium text-gray-700">
-                  Experience Level <span className="text-red-500">*</span>
+                <label htmlFor="experienceLevel" className={labelClass}>
+                  Experience Level <span className="text-[#ff6b35]">*</span>
                 </label>
                 <select
                   id="experienceLevel"
                   name="experienceLevel"
                   required
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={`${inputClass} appearance-none cursor-pointer`}
                   value={formData.experienceLevel}
                   onChange={handleChange}
                 >
@@ -163,14 +171,14 @@ const CompleteProfile = () => {
               </div>
 
               <div>
-                <label htmlFor="primaryGoal" className="block text-sm font-medium text-gray-700">
-                  Primary Goal <span className="text-red-500">*</span>
+                <label htmlFor="primaryGoal" className={labelClass}>
+                  Primary Goal <span className="text-[#ff6b35]">*</span>
                 </label>
                 <select
                   id="primaryGoal"
                   name="primaryGoal"
                   required
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className={`${inputClass} appearance-none cursor-pointer`}
                   value={formData.primaryGoal}
                   onChange={handleChange}
                 >
@@ -186,15 +194,23 @@ const CompleteProfile = () => {
               </div>
             </div>
 
-            <div className="flex justify-end space-x-3">
-              <button
-                type="submit"
-                disabled={loading}
-                className="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? 'Saving...' : 'Complete Profile'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 bg-[#ff6b35] hover:bg-[#e55a2d] text-white rounded-xl font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Saving...
+                </span>
+              ) : (
+                'Complete Profile'
+              )}
+            </button>
           </form>
         </div>
       </div>

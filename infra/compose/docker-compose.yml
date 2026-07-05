@@ -1,0 +1,116 @@
+version: "3.9"
+
+services:
+  # ===========================================
+  # PostgreSQL Database
+  # ===========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: fitness-platform-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fitness_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - fitness-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ===========================================
+  # ML Service (Python/Flask)
+  # ===========================================
+  ml-service:
+    build:
+      context: ../../fitness-platform-ml-service
+      dockerfile: Dockerfile
+    container_name: fitness-platform-ml-service
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      FLASK_ENV: ${FLASK_ENV:-production}
+    ports:
+      - "${ML_SERVICE_PORT:-5050}:5000"
+    networks:
+      - fitness-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5000/health" ]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ===========================================
+  # Backend Service (Spring Boot)
+  # ===========================================
+  backend:
+    build:
+      context: ../../fitness-platform-backend
+      dockerfile: Dockerfile
+    container_name: fitness-platform-backend
+    environment:
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-fitness_db}
+      ML_SERVICE_URL: http://ml-service:5000
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-prod}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - ../../fitness-platform-backend/src/main/resources/static/exercises:/app/static/exercises:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+    networks:
+      - fitness-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health" ]
+      interval: 30s
+      timeout: 3s
+      start_period: 60s
+      retries: 3
+
+  # ===========================================
+  # Frontend Service (React/Nginx)
+  # ===========================================
+  frontend:
+    build:
+      context: ../../fitness-platform-frontend
+      dockerfile: Dockerfile
+    container_name: fitness-platform-frontend
+    environment:
+      REACT_APP_API_URL: ${REACT_APP_API_URL:-http://localhost:8080}
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - fitness-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:80" ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  fitness-network:
+    driver: bridge

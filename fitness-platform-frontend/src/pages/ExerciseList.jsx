@@ -87,28 +87,32 @@ const ExerciseList = () => {
 
   const getDifficultyColor = (level) => {
     switch (level) {
-      case 'BEGINNER': return 'bg-green-100 text-green-800';
-      case 'INTERMEDIATE': return 'bg-yellow-100 text-yellow-800';
-      case 'ADVANCED': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'BEGINNER': return 'bg-green-500/20 text-green-400 border border-green-500/30';
+      case 'INTERMEDIATE': return 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30';
+      case 'ADVANCED': return 'bg-red-500/20 text-red-400 border border-red-500/30';
+      default: return 'bg-gray-500/20 text-gray-400 border border-gray-500/30';
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0f1216] py-8">
+      <div className="max-w-7xl mx-auto px-6">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Exercise Catalog</h1>
-          <p className="mt-2 text-gray-600">Browse our comprehensive exercise database</p>
+          <h1 className="text-4xl font-bold text-white">
+            Exercise <span className="text-[#ff6b35]">Library</span>
+          </h1>
+          <p className="mt-2 text-gray-400">
+            Discover your next challenge from our extensive exercise catalog
+          </p>
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-lg shadow p-6 mb-6">
+        <div className="bg-[#1c222c] rounded-[20px] p-6 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-400 mb-2">
                 Search
               </label>
               <input
@@ -116,19 +120,19 @@ const ExerciseList = () => {
                 placeholder="Search exercises..."
                 value={filters.searchTerm}
                 onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 bg-[#0f1216] border border-[#2a303c] text-white placeholder-gray-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff6b35] focus:border-transparent transition"
               />
             </div>
 
             {/* Difficulty Level */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-400 mb-2">
                 Difficulty
               </label>
               <select
                 value={filters.difficultyLevel}
                 onChange={(e) => handleFilterChange('difficultyLevel', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 bg-[#0f1216] border border-[#2a303c] text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff6b35] focus:border-transparent transition appearance-none cursor-pointer"
               >
                 <option value="">All Levels</option>
                 <option value="BEGINNER">Beginner</option>
@@ -139,13 +143,13 @@ const ExerciseList = () => {
 
             {/* Muscle Group */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-400 mb-2">
                 Muscle Group
               </label>
               <select
                 value={filters.muscleGroupId}
                 onChange={(e) => handleFilterChange('muscleGroupId', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 bg-[#0f1216] border border-[#2a303c] text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff6b35] focus:border-transparent transition appearance-none cursor-pointer"
               >
                 <option value="">All Muscle Groups</option>
                 {muscleGroups.map(mg => (
@@ -156,13 +160,13 @@ const ExerciseList = () => {
 
             {/* Equipment */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-400 mb-2">
                 Equipment
               </label>
               <select
                 value={filters.equipmentId}
                 onChange={(e) => handleFilterChange('equipmentId', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 bg-[#0f1216] border border-[#2a303c] text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-[#ff6b35] focus:border-transparent transition appearance-none cursor-pointer"
               >
                 <option value="">All Equipment</option>
                 {equipment.map(eq => (
@@ -173,14 +177,15 @@ const ExerciseList = () => {
           </div>
 
           {/* Results count */}
-          <div className="mt-4 text-sm text-gray-600">
-            Showing {exercises.length} of {totalElements} exercises
+          <div className="mt-4 text-sm text-gray-400">
+            Showing <span className="text-white font-semibold">{exercises.length}</span> of{' '}
+            <span className="text-white font-semibold">{totalElements}</span> exercises
           </div>
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
+          <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl mb-6">
             {error}
           </div>
         )}
@@ -188,44 +193,47 @@ const ExerciseList = () => {
         {/* Loading State */}
         {loading ? (
           <div className="flex justify-center items-center py-12">
-            <div className="text-xl text-gray-600">Loading exercises...</div>
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-[#ff6b35] mx-auto"></div>
+              <p className="mt-6 text-white font-semibold">Loading exercises...</p>
+            </div>
           </div>
         ) : (
           <>
             {/* Exercise Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {exercises.map(exercise => (
                 <div
                   key={exercise.id}
                   onClick={() => handleExerciseClick(exercise.id)}
-                  className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow cursor-pointer overflow-hidden"
+                  className="bg-[#1c222c] rounded-[20px] overflow-hidden cursor-pointer group hover:ring-1 hover:ring-[#ff6b35]/50 transition-all"
                 >
                   {/* Exercise Image */}
                   {exercise.imageUrl ? (
                     <img
                       src={exercise.imageUrl}
                       alt={exercise.name}
-                      className="w-full h-48 object-cover"
+                      className="w-full h-48 object-cover group-hover:opacity-90 transition"
                     />
                   ) : (
-                    <div className="w-full h-48 bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
-                      <span className="text-white text-4xl">💪</span>
+                    <div className="w-full h-48 bg-gradient-to-br from-[#ff6b35] to-[#e55a2d] flex items-center justify-center">
+                      <span className="text-white text-5xl">💪</span>
                     </div>
                   )}
 
                   {/* Exercise Info */}
-                  <div className="p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  <div className="p-5">
+                    <h3 className="text-lg font-semibold text-white mb-2 group-hover:text-[#ff6b35] transition">
                       {exercise.name}
                     </h3>
 
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                    <p className="text-gray-400 text-sm mb-4 line-clamp-2">
                       {exercise.description}
                     </p>
 
                     {/* Difficulty Badge */}
                     <div className="mb-3">
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getDifficultyColor(exercise.difficultyLevel)}`}>
+                      <span className={`inline-block px-3 py-1 rounded-lg text-xs font-semibold ${getDifficultyColor(exercise.difficultyLevel)}`}>
                         {exercise.difficultyLevel}
                       </span>
                     </div>
@@ -233,8 +241,8 @@ const ExerciseList = () => {
                     {/* Muscle Groups */}
                     {exercise.muscleGroups && exercise.muscleGroups.length > 0 && (
                       <div className="mb-2">
-                        <span className="text-xs font-medium text-gray-700">Muscles: </span>
-                        <span className="text-xs text-gray-600">
+                        <span className="text-xs font-medium text-gray-300">Muscles: </span>
+                        <span className="text-xs text-gray-400">
                           {exercise.muscleGroups.join(', ')}
                         </span>
                       </div>
@@ -243,8 +251,8 @@ const ExerciseList = () => {
                     {/* Equipment */}
                     {exercise.equipment && exercise.equipment.length > 0 && (
                       <div>
-                        <span className="text-xs font-medium text-gray-700">Equipment: </span>
-                        <span className="text-xs text-gray-600">
+                        <span className="text-xs font-medium text-gray-300">Equipment: </span>
+                        <span className="text-xs text-gray-400">
                           {exercise.equipment.join(', ')}
                         </span>
                       </div>
@@ -257,7 +265,9 @@ const ExerciseList = () => {
             {/* Empty State */}
             {exercises.length === 0 && (
               <div className="text-center py-12">
-                <p className="text-gray-600 text-lg">No exercises found matching your criteria.</p>
+                <div className="text-6xl mb-6">🔍</div>
+                <p className="text-gray-400 text-lg mb-2 font-semibold">No Exercises Found</p>
+                <p className="text-gray-500 mb-6">Try adjusting your filters</p>
                 <button
                   onClick={() => setFilters({
                     searchTerm: '',
@@ -269,7 +279,7 @@ const ExerciseList = () => {
                     sortBy: 'name',
                     sortDirection: 'ASC'
                   })}
-                  className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                  className="px-6 py-3 bg-[#ff6b35] hover:bg-[#e55a2d] text-white rounded-xl transition font-semibold"
                 >
                   Clear Filters
                 </button>
@@ -278,23 +288,23 @@ const ExerciseList = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="mt-8 flex justify-center items-center gap-2">
+              <div className="mt-8 flex justify-center items-center gap-4">
                 <button
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 0}
-                  className="px-4 py-2 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                  className="px-6 py-3 bg-[#1c222c] border border-[#2a303c] text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#ff6b35] hover:border-[#ff6b35] transition font-semibold"
                 >
                   Previous
                 </button>
 
-                <span className="text-gray-700">
+                <span className="text-white font-medium">
                   Page {currentPage + 1} of {totalPages}
                 </span>
 
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage >= totalPages - 1}
-                  className="px-4 py-2 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                  className="px-6 py-3 bg-[#1c222c] border border-[#2a303c] text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#ff6b35] hover:border-[#ff6b35] transition font-semibold"
                 >
                   Next
                 </button>

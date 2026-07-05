@@ -38,6 +38,14 @@ public class ExerciseService {
                 .filter(Exercise::getIsActive);
     }
 
+    /**
+     * Get exercise entity by ID (for internal use, doesn't filter by isActive)
+     */
+    public Exercise getExerciseEntityById(UUID id) {
+        return exerciseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Exercise not found with id: " + id));
+    }
+
     public Page<Exercise> searchExercises(String query, Pageable pageable) {
         return exerciseRepository.findByNameOrDescriptionContainingIgnoreCase(query, pageable);
     }
@@ -225,6 +233,7 @@ public class ExerciseService {
                 .difficultyLevel(exercise.getDifficultyLevel())
                 .instructions(exercise.getInstructions())
                 .imageUrl(exercise.getImageUrl())
+                .imageUrl2(exercise.getImageUrl2())
                 .videoUrl(exercise.getVideoUrl())
                 .isActive(exercise.getIsActive())
                 .muscleGroups(exercise.getMuscleGroupNames())

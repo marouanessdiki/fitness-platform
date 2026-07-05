@@ -79,55 +79,70 @@ const EditProfile = () => {
     }
   };
 
+  const inputClass = "w-full px-4 py-3 bg-[#0f1216] border border-[#2a303c] rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#ff6b35] focus:border-transparent transition";
+  const labelClass = "block text-sm font-medium text-gray-300 mb-2";
+  const sectionTitleClass = "text-xl font-bold text-white mb-6 flex items-center gap-2";
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#0f1216] flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading your profile...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ff6b35] mx-auto"></div>
+          <p className="mt-4 text-gray-400">Loading your profile...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0f1216] py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
           <button
             onClick={() => navigate('/dashboard')}
-            className="text-indigo-600 hover:text-indigo-700 mb-4 flex items-center"
+            className="text-[#ff6b35] hover:text-[#e55a2d] mb-6 flex items-center font-medium transition-colors"
           >
             <span className="mr-2">←</span> Back to Dashboard
           </button>
-          <h1 className="text-3xl font-bold text-gray-900">Edit Profile</h1>
-          <p className="mt-2 text-gray-600">Update your personal information and fitness preferences</p>
+          <h1 className="text-4xl font-bold text-white">
+            Edit <span className="text-[#ff6b35]">Profile</span>
+          </h1>
+          <p className="mt-3 text-gray-400 text-lg">Update your personal information and fitness preferences</p>
         </div>
 
         {/* Success Message */}
         {success && (
-          <div className="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
+          <div className="mb-6 bg-green-500/10 border border-green-500/30 text-green-400 px-6 py-4 rounded-xl flex items-center gap-3">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+            </svg>
             Profile updated successfully! Redirecting...
           </div>
         )}
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+          <div className="mb-6 bg-red-500/10 border border-red-500/30 text-red-400 px-6 py-4 rounded-xl flex items-center gap-3">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             {error}
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="bg-[#1c222c] rounded-[20px] p-8 space-y-8 shadow-xl border border-[#2a303c]">
           {/* Personal Information */}
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Personal Information</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="border-b border-[#2a303c] pb-8">
+            <h2 className={sectionTitleClass}>
+              <span className="w-8 h-8 rounded-lg bg-[#ff6b35]/10 text-[#ff6b35] flex items-center justify-center text-sm mr-3">01</span>
+              Personal Information
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  First Name *
+                <label className={labelClass}>
+                  First Name <span className="text-[#ff6b35]">*</span>
                 </label>
                 <input
                   type="text"
@@ -135,13 +150,13 @@ const EditProfile = () => {
                   value={formData.firstName}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Last Name *
+                <label className={labelClass}>
+                  Last Name <span className="text-[#ff6b35]">*</span>
                 </label>
                 <input
                   type="text"
@@ -149,13 +164,13 @@ const EditProfile = () => {
                   value={formData.lastName}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email *
+                <label className={labelClass}>
+                  Email <span className="text-[#ff6b35]">*</span>
                 </label>
                 <input
                   type="email"
@@ -163,12 +178,12 @@ const EditProfile = () => {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className={labelClass}>
                   Birth Date
                 </label>
                 <input
@@ -176,35 +191,44 @@ const EditProfile = () => {
                   name="birthDate"
                   value={formData.birthDate}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={`${inputClass} [color-scheme:dark]`}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className={labelClass}>
                   Gender
                 </label>
-                <select
-                  name="gender"
-                  value={formData.gender}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="">Select gender</option>
-                  <option value="MALE">Male</option>
-                  <option value="FEMALE">Female</option>
-                  <option value="OTHER">Other</option>
-                </select>
+                <div className="relative">
+                  <select
+                    name="gender"
+                    value={formData.gender}
+                    onChange={handleChange}
+                    className={`${inputClass} appearance-none`}
+                  >
+                    <option value="">Select gender</option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                  </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
+                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Physical Metrics */}
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Physical Metrics</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="border-b border-[#2a303c] pb-8">
+            <h2 className={sectionTitleClass}>
+              <span className="w-8 h-8 rounded-lg bg-[#ff6b35]/10 text-[#ff6b35] flex items-center justify-center text-sm mr-3">02</span>
+              Physical Metrics
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className={labelClass}>
                   Weight (kg)
                 </label>
                 <input
@@ -213,12 +237,12 @@ const EditProfile = () => {
                   name="weight"
                   value={formData.weight}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className={labelClass}>
                   Height (cm)
                 </label>
                 <input
@@ -227,7 +251,7 @@ const EditProfile = () => {
                   name="height"
                   value={formData.height}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass}
                 />
               </div>
             </div>
@@ -235,52 +259,69 @@ const EditProfile = () => {
 
           {/* Fitness Preferences */}
           <div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Fitness Preferences</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h2 className={sectionTitleClass}>
+              <span className="w-8 h-8 rounded-lg bg-[#ff6b35]/10 text-[#ff6b35] flex items-center justify-center text-sm mr-3">03</span>
+              Fitness Preferences
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className={labelClass}>
                   Experience Level
                 </label>
-                <select
-                  name="experienceLevel"
-                  value={formData.experienceLevel}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="">Select experience level</option>
-                  <option value="BEGINNER">Beginner</option>
-                  <option value="INTERMEDIATE">Intermediate</option>
-                  <option value="ADVANCED">Advanced</option>
-                </select>
+                <div className="relative">
+                  <select
+                    name="experienceLevel"
+                    value={formData.experienceLevel}
+                    onChange={handleChange}
+                    className={`${inputClass} appearance-none`}
+                  >
+                    <option value="">Select experience level</option>
+                    <option value="BEGINNER">Beginner</option>
+                    <option value="INTERMEDIATE">Intermediate</option>
+                    <option value="ADVANCED">Advanced</option>
+                  </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
+                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className={labelClass}>
                   Primary Goal
                 </label>
-                <select
-                  name="primaryGoal"
-                  value={formData.primaryGoal}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="">Select primary goal</option>
-                  <option value="MUSCLE_GAIN">Muscle Gain</option>
-                  <option value="WEIGHT_LOSS">Weight Loss</option>
-                  <option value="STRENGTH">Strength</option>
-                  <option value="ENDURANCE">Endurance</option>
-                  <option value="GENERAL_FITNESS">General Fitness</option>
-                </select>
+                <div className="relative">
+                  <select
+                    name="primaryGoal"
+                    value={formData.primaryGoal}
+                    onChange={handleChange}
+                    className={`${inputClass} appearance-none`}
+                  >
+                    <option value="">Select primary goal</option>
+                    <option value="MUSCLE_GAIN">Muscle Gain</option>
+                    <option value="WEIGHT_LOSS">Weight Loss</option>
+                    <option value="STRENGTH">Strength</option>
+                    <option value="ENDURANCE">Endurance</option>
+                    <option value="GENERAL_FITNESS">General Fitness</option>
+                  </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
+                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+          <div className="flex justify-end space-x-4 pt-4">
             <button
               type="button"
               onClick={() => navigate('/dashboard')}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium"
+              className="px-8 py-3 border border-[#2a303c] text-gray-300 rounded-xl hover:bg-[#2a303c] transition font-medium"
               disabled={saving}
             >
               Cancel
@@ -288,9 +329,17 @@ const EditProfile = () => {
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-8 py-3 bg-[#ff6b35] text-white rounded-xl hover:bg-[#e55a2d] transition font-semibold disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[#ff6b35]/20"
             >
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? (
+                <span className="flex items-center gap-2">
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Saving...
+                </span>
+              ) : 'Save Changes'}
             </button>
           </div>
         </form>

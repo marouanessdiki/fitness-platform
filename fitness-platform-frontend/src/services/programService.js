@@ -30,6 +30,22 @@ const programService = {
    */
   deleteProgram: async (id) => {
     await api.delete(`/programs/${id}`);
+  },
+
+  /**
+   * Create a manual workout program
+   */
+  createManualProgram: async (programData) => {
+    const response = await api.post('/programs/manual', programData);
+    return response.data;
+  },
+
+  /**
+   * Update an existing workout program
+   */
+  updateProgram: async (id, programData) => {
+    const response = await api.put(`/programs/${id}`, programData);
+    return response.data;
   }
 };
 

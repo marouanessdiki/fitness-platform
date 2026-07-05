@@ -4,12 +4,17 @@ import com.fitness.platform.dto.*;
 import com.fitness.platform.service.ExerciseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,12 +41,12 @@ public class ExerciseController {
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "20") Integer size,
             @RequestParam(defaultValue = "name") String sortBy,
-            @RequestParam(defaultValue = "ASC") String sortDirection
-    ) {
+            @RequestParam(defaultValue = "ASC") String sortDirection) {
         ExerciseFilterRequest filter = ExerciseFilterRequest.builder()
                 .searchTerm(searchTerm)
-                .difficultyLevel(difficultyLevel != null ?
-                    com.fitness.platform.entity.Exercise.DifficultyLevel.valueOf(difficultyLevel) : null)
+                .difficultyLevel(difficultyLevel != null
+                        ? com.fitness.platform.entity.Exercise.DifficultyLevel.valueOf(difficultyLevel)
+                        : null)
                 .muscleGroupId(muscleGroupId)
                 .equipmentId(equipmentId)
                 .isActive(isActive)
@@ -72,10 +77,9 @@ public class ExerciseController {
      * ADMIN only
      */
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<ExerciseDTO> createExercise(
-            @Valid @RequestBody ExerciseCreateRequest request
-    ) {
+            @Valid @RequestBody ExerciseCreateRequest request) {
         ExerciseDTO created = exerciseService.createExerciseFromRequest(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -86,11 +90,10 @@ public class ExerciseController {
      * ADMIN only
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<ExerciseDTO> updateExercise(
             @PathVariable UUID id,
-            @Valid @RequestBody ExerciseUpdateRequest request
-    ) {
+            @Valid @RequestBody ExerciseUpdateRequest request) {
         ExerciseDTO updated = exerciseService.updateExerciseFromRequest(id, request);
         return ResponseEntity.ok(updated);
     }
@@ -101,7 +104,7 @@ public class ExerciseController {
      * ADMIN only
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Void> deleteExercise(@PathVariable UUID id) {
         exerciseService.deleteExercise(id);
         return ResponseEntity.noContent().build();
@@ -142,4 +145,45 @@ public class ExerciseController {
                 .build();
         return ResponseEntity.ok(stats);
     }
+
+    /**
+     * GET /api/exercises/images/**
+     * Serve static exercise images from classpath
+     * Public (no auth required for images)
+     */
+    @GetMapping("/images/**")
+    public ResponseEntity<Resource> getExerciseImage(@RequestParam(required = false) String path,
+            jakarta.servlet.http.HttpServletRequest request) {
+        try {
+            // Extract the path after /api/exercises/images/
+            String requestPath = request.getRequestURI();
+            String imagePath = requestPath.substring(requestPath.indexOf("/images/") + 8);
+
+            // Load from classpath (static/exercises folder)
+            Resource resource = new ClassPathResource("static/exercises/" + imagePath);
+
+            if (!resource.exists()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            // Determine content type
+            String contentType = "image/jpeg";
+            String lowerPath = imagePath.toLowerCase();
+            if (lowerPath.endsWith(".png")) {
+                contentType = "image/png";
+            } else if (lowerPath.endsWith(".gif")) {
+                contentType = "image/gif";
+            } else if (lowerPath.endsWith(".webp")) {
+                contentType = "image/webp";
+            }
+
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(contentType))
+                    .header(HttpHeaders.CACHE_CONTROL, "max-age=86400") // Cache for 1 day
+                    .body(resource);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
 }

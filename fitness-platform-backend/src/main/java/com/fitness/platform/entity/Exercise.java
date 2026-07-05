@@ -26,8 +26,7 @@ public class Exercise {
     @Column(nullable = false)
     private String name;
 
-    @NotBlank
-    @Column(columnDefinition = "TEXT", nullable = false)
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -39,6 +38,9 @@ public class Exercise {
 
     @Column(name = "image_url")
     private String imageUrl;
+
+    @Column(name = "image_url_2")
+    private String imageUrl2;
 
     @Column(name = "video_url")
     private String videoUrl;
@@ -55,26 +57,19 @@ public class Exercise {
     private LocalDateTime updatedAt;
 
     @ManyToMany
-    @JoinTable(
-        name = "exercise_muscle_groups",
-        joinColumns = @JoinColumn(name = "exercise_id"),
-        inverseJoinColumns = @JoinColumn(name = "muscle_group_id")
-    )
+    @JoinTable(name = "exercise_muscle_groups", joinColumns = @JoinColumn(name = "exercise_id"), inverseJoinColumns = @JoinColumn(name = "muscle_group_id"))
     private List<MuscleGroup> muscleGroups = new ArrayList<>();
 
     @ManyToMany
-    @JoinTable(
-        name = "exercise_equipment",
-        joinColumns = @JoinColumn(name = "exercise_id"),
-        inverseJoinColumns = @JoinColumn(name = "equipment_id")
-    )
+    @JoinTable(name = "exercise_equipment", joinColumns = @JoinColumn(name = "exercise_id"), inverseJoinColumns = @JoinColumn(name = "equipment_id"))
     private List<Equipment> equipment = new ArrayList<>();
 
     @OneToMany(mappedBy = "exercise", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SessionExercise> sessionExercises = new ArrayList<>();
 
     // Constructors
-    public Exercise() {}
+    public Exercise() {
+    }
 
     public Exercise(String name, String description) {
         this.name = name;
@@ -128,6 +123,14 @@ public class Exercise {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getImageUrl2() {
+        return imageUrl2;
+    }
+
+    public void setImageUrl2(String imageUrl2) {
+        this.imageUrl2 = imageUrl2;
     }
 
     public String getVideoUrl() {
